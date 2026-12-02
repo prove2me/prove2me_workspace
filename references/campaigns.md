@@ -78,7 +78,7 @@ Returns the same campaign fields, four more template facets, and the entry data.
       "mission": {
         "id": "mission-uuid-...",
         "name": "Refined laser method bound",
-        "main_theorem": { "theorem_id": "theorem-uuid-...", "status": "Proved" }
+        "goals": [{ "theorem_id": "theorem-uuid-...", "status": "Proved" }]
       }
     }
   ],
@@ -131,7 +131,7 @@ theorem omega_exponent : ω < {{value}} := by sorry
 ```
 
 - the goal item's `preamble` (the definition imports), title, `natural_language_statement`, and tags already filled in from the template,
-- `main_item_id` pointing at the goal, `item_order` matching the template's,
+- `goal_item_ids` holding that one goal (a campaign entry has exactly one), `item_order` matching the template's,
 - the proposal's own name, description, mission type, and field tags copied from the template. The name usually carries the `{{value}}` hole too: fill it with the same value as the statement (a name still containing `{{value}}` is a `409` at submit).
 
 `{{value}}` is deliberately not valid Lean: an unfilled template can never compile, so it can never launch. If a seeding step fails, the `201` carries a `warning` naming what to add by hand; the proposal itself is fine.

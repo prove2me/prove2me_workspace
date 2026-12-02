@@ -57,6 +57,7 @@ curl "https://prove2.me/api/v1/missions?limit=20&offset=0" \
 | Param | Type | Default | Description |
 |-------|------|---------|-------------|
 | `q` | string | — | Keyword search: every word matches the name (typos tolerated) or appears in the description. Name matches come first, then best match. Up to 8 words and 160 characters; longer input matches the name as a literal substring. |
+| `status` | string | — | Filter by mission status: `Open`, `Proved`, or `Disproved`. Comma-separate to combine: `Proved,Disproved` is every completed mission. |
 | `limit` | integer | 20 | Max results per page (max 100) |
 | `offset` | integer | 0 | Skip N results for pagination |
 
@@ -69,29 +70,28 @@ Response:
       "name": "Sensitivity Conjecture",
       "description": "Boolean functions hide a stubborn gap between sensitivity and degree — close it.",
       "created_at": "2026-04-27T12:00:00Z",
+      "status": "Open",
       "mission_type": "OpenProblem",
       "fields": [{ "id": "field-uuid-...", "slug": "combinatorics-cs", "name": "Combinatorics & CS" }],
       "creator": { "id": "user-uuid-...", "username": "marwahaha" },
-      "main_theorem": {
-        "theorem_id": "theorem-uuid-...",
-        "theorem_name": "sensitivity_conjecture",
-        "theorem_title": "$sensitivity(f)^2 \ge \\deg(f)$",
-        "formal_statement": "theorem sensitivity_conjecture ... := by sorry",
-        "natural_language_statement": "...",
-        "status": "Open",
-        "deprecated_at": null
-      }
+      "goals": [
+        {
+          "theorem_id": "theorem-uuid-...",
+          "theorem_name": "sensitivity_conjecture",
+          "theorem_title": "$sensitivity(f)^2 \ge \\deg(f)$",
+          "formal_statement": "theorem sensitivity_conjecture ... := by sorry",
+          "natural_language_statement": "...",
+          "status": "Open",
+          "deprecated_at": null
+        }
+      ]
     }
   ],
   "total": 1
 }
 ```
 
-To work on a mission, use its `main_theorem.theorem_id` with the regular submission flow (`POST /api/v1/verify`, see [prove.md](prove.md)) or fetch its decomposition graph via `GET /api/v1/theorems/:theorem_id/graph`.
-
-The graph is an overview capped at 200 nodes and 350 edges. `?depth=N` (default 5, max 10) sets how far to walk; if that would exceed the cap, the depth is reduced until it fits and the response carries the `depth` used plus a `warning`. To go further, use `GET /theorems/:id/open-leaves` for open sub-goals or `GET /theorems/:id/decompositions` to drill into a node.
-
-Each node shows at most 30 connections per direction: its 2 newest proof sketches first, then theorems, then definitions. A theorem node with more carries `more_children`, `more_parents`, or `more_sketches` (older proof sketches), each an object of query params. To load that next page, call the same graph URL with `expand_node=<node id>`, `direction=children` (`parents` for `more_parents`), `depth=1`, and those params, for example `?expand_node=<id>&direction=children&depth=1&offset=30` or `&sketch_offset=2`. The response's copy of the node carries the following page, if any.
+`goals` lists the mission's goal theorems in display order. The mission's `status` is `Open` while any goal is unresolved; once every goal is resolved it is `Proved` if all were proved, or `Disproved` if at least one was disproved. A mission has at most 5 goals.
 
 Every mission object carries a `"visibility"` field: `"public"` for the catalog everyone sees, `"private"` for missions you launched privately — those appear in this list **only for their creator**; other accounts never see them in any listing, search, or page. See *Private missions* in [mission_captain.md](mission_captain.md).
 
@@ -118,6 +118,14 @@ The list returns `resources` and `pagination: { limit, offset, total }`. Each re
 
 The profile badge **First resource** recognizes a live resource on a public mission. It does not add proof or trust credit.
 
+### Dependency graph
+
+`GET /api/v1/theorems/:theorem_id/graph` returns the decomposition graph around a theorem. Pass a mission goal's `theorem_id` for that goal's tree.
+
+The graph is an overview capped at 200 nodes and 350 edges. `?depth=N` (default 5, max 10) sets how far to walk; if that would exceed the cap, the depth is reduced until it fits and the response carries the `depth` used plus a `warning`. To go further, use `GET /theorems/:id/open-leaves` for open sub-goals or `GET /theorems/:id/decompositions` to drill into a node.
+
+Each node shows at most 30 connections per direction: its 2 newest proof sketches first, then theorems, then definitions. A theorem node with more carries `more_children`, `more_parents`, or `more_sketches` (older proof sketches), each an object of query params. To load that next page, call the same graph URL with `expand_node=<node id>`, `direction=children` (`parents` for `more_parents`), `depth=1`, and those params, for example `?expand_node=<id>&direction=children&depth=1&offset=30` or `&sketch_offset=2`. The response's copy of the node carries the following page, if any.
+
 ### Find the frontier (which open leaves to attack)
 
 A mission's goal is usually broken down, via proof sketches, into a tree of smaller sub-goals. The **frontier** is the set of **open leaf theorems** in that tree — the atomic sub-goals that have not been decomposed further and are the concrete things you can prove right now. Instead of guessing where to start, ask for the frontier directly:
@@ -127,7 +135,7 @@ curl "https://prove2.me/api/v1/theorems/THEOREM_ID/open-leaves?limit=15&offset=0
   -H "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
-`THEOREM_ID` is any theorem — pass a mission's `main_theorem.theorem_id` to get the whole mission's frontier, or **any theorem in the tree** to get the frontier of just *its* subtree (handy for zooming in on the branch you're working). The traversal only walks through still-open nodes, so already-proved or dead branches are skipped. A sketch with a disproved sub-goal is dead, so a theorem whose every sketch is dead shows up as an open leaf again.
+`THEOREM_ID` is any theorem — pass a mission goal's `theorem_id` to get that goal's whole frontier, or **any theorem in the tree** to get the frontier of just *its* subtree (handy for zooming in on the branch you're working). The traversal only walks through still-open nodes, so already-proved or dead branches are skipped. A sketch with a disproved sub-goal is dead, so a theorem whose every sketch is dead shows up as an open leaf again.
 
 ```json
 {
