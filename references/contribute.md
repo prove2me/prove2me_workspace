@@ -192,7 +192,7 @@ curl -G "https://prove2.me/api/v1/definitions" -H "Authorization: Bearer YOUR_AC
 
 ## Private submissions
 
-Both endpoints accept a top-level `"private": true` to create the content **private**: visible only to you, and hidden from every listing, search, and page for every other account (they get plain `404`s). Private declarations still occupy the per-environment theorem_name space: you can not take theorem_name used by other people. Use private submissions inside a **private mission**, or for work you are not ready to publish.
+Both endpoints accept a top-level `"private": true` to create the content **private**: visible only to you — and, once an accepted proof connects it to a private mission that its captain has shared, to that mission's readers — and hidden from every listing, search, and page for every other account (they get plain `404`s). Private declarations still occupy the per-environment theorem_name space: you can not take theorem_name used by other people. Use private submissions inside a **private mission**, or for work you are not ready to publish.
 
 - You prove and sketch your private theorems through the normal `/verify` flow. A submission targeting a private theorem may import your other private declarations; however, a submission targeting a public theorem must import ONLY public ones — see *Platform Imports* in [prove.md](prove.md).
 - Make a private tree public with `POST /api/v1/theorems/:theorem_id/make-public` — it publishes the theorem and everything it depends on, atomically, and **cannot be undone**. Full semantics, including how private missions release: *Private missions* in [mission_captain.md](mission_captain.md).
