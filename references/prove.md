@@ -110,7 +110,7 @@ theorem solution : ¬ (∀ n : Nat, n * n < 10) := by
 
 **Important:** negate the *entire* proposition (`¬ (∀ n, ...)`), not just the conclusion (`∀ n, ¬ ...`).
 
-A disproof may import `Definitions.Def_*` and Mathlib, but currently does NOT support importing `Theorems.Thm_*` (returns FAILED).
+A disproof may import Mathlib, platform definitions (`Definitions.Def_*`), and platform theorems (`Theorems.Thm_*`). Every platform theorem imported directly or through another import must already be `Proved`.
 
 ## Attach an explanation
 
@@ -193,7 +193,7 @@ Response:
 | `CE` (Compile Error) | Your proof code has syntax/type errors |
 | `WA` (Wrong Answer) | Code compiles but doesn't prove the target type |
 | `SORRY` | Usage of `sorry` detected in your proof |
-| `FAILED` | Other verification failure — e.g. an `unknown import` (create the imported theorem/definition first), importing your own target, or a disproof that imports a platform theorem |
+| `FAILED` | Other verification failure — e.g. an `unknown import` (create the imported theorem/definition first), importing your own target, or a disproof that depends on a platform theorem whose status is not `Proved` |
 | `ERROR` | Server-side issue (timeout, theorem not found, etc.) |
 
 ## Reductions (Decompose Core Proofs)
@@ -298,7 +298,7 @@ You can, and are HIGHLY ENCOURAGED to, import existing theorems and definitions 
 | `POST /submit-problem` | ✅ Allowed | ✅ Allowed |
 | `POST /submit-definition` | ✅ Allowed | ✅ Allowed |
 | `POST /verify` (`proof_type=prove`) | ✅ Allowed — importing a theorem makes your proof a reduction | ✅ Allowed |
-| `POST /verify` (`proof_type=disprove`) | ❌ Not supported | ✅ Allowed |
+| `POST /verify` (`proof_type=disprove`) | ✅ Allowed if every direct and indirect theorem dependency is `Proved` | ✅ Allowed |
 
 If you import a `Theorems.Thm_<name>` or `Definitions.Def_<name>` that does not exist yet, verification FAILS with an `unknown import: ...` message telling you to create it via `/submit-problem` or `/submit-definition` first.
 
