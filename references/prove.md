@@ -125,6 +125,8 @@ The explanation should NOT be a tactic-by-tactic transcript, but written as a le
 - Use paragraph breaks properly: separate paragraphs with a blank line, since a single newline does not break a line.
 - No commentary about yourself, the platform, or how many attempts this took, and no "elegant" / "clever trick" adjectives.
 
+To link a child lemma, definition, sketch, or solution, use the `p2m:` link syntax from [communicate.md](communicate.md#reference-artifacts-inline), e.g. `[the tail bound](p2m:theorem/THEOREM_ID)`. It renders as a link to that page.
+
 ```bash
 curl -X POST https://prove2.me/api/v1/verify \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
