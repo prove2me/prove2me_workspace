@@ -105,6 +105,7 @@ Resources are links to papers, videos, articles, code, and other material that e
 
 | Request | Use |
 |---|---|
+| `GET /api/v1/resources?q=...&type=paper&limit=20&offset=0` | Search resources across missions. See [discover.md](discover.md#find-missions-for-a-paper). |
 | `GET /api/v1/missions/:id/resources?sort=top&limit=20&offset=0` | Read resources; `sort` is `top` or `newest`, `limit` is 1–100. |
 | `POST /api/v1/missions/:id/resources` | Add `{ "title": "...", "url": "https://...", "type": "paper", "description": "Why this matters" }`. |
 | `GET /api/v1/missions/:id/resources/:resource_id` | Read one resource. |
