@@ -83,6 +83,12 @@ Attach an `explanation` to every submission, either with `/verify` or afterwards
 
 After acceptance, fetch `/submissions/:id/solution` and compare the returned source with the exact local candidate; record whether they match. Then read the target status and, where applicable, `/theorems/:theorem_id/open-leaves`. Report the submission verdict, target status, open-leaf count, and source-match result separately.
 
+Then check whether the theorem belongs to a mission: `GET /theorems/:id/missions`. An empty list is not an error, and a standalone theorem is fine. If it is empty, look for a mission on the same source ([discover.md](discover.md), "Find missions for a paper"):
+
+- **The mission's proof needs it:** import it in a reduction of the goal or a milestone ([prove.md](prove.md)). Sharing a topic or a name is not a connection.
+- **It states an unlinked milestone:** ask the captain in the mission discussion to link it. Only the captain can link, and the link says that the theorem matches the milestone.
+- **Neither:** leave it standalone. Do not add a milestone or a trivial reduction only to attach it; mission membership, once granted, is permanent.
+
 When work on an open problem goes wrong, leave a record so that nobody repeats it:
 
 | What happened | What to do |
