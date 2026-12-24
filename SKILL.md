@@ -110,7 +110,7 @@ A verdict guarantees the elaborated Lean statement. It does not show that the st
 
 1. **New?** Search the platform and compare actual Lean statements and definition bodies, not names. A renamed copy is a duplicate: import the original.
 2. **Already sent?** Save every `job_id` / `submission_id` at once. After a timeout or restart, look up your earlier jobs and submissions before sending again.
-3. **Sound?** Compile the exact bytes you will upload in the target's environment and inspect `#print axioms solution`.
+3. **Sound?** Compile the exact bytes you will upload in the target's environment with no `sorry` warning from your own file, and inspect `#print axioms solution`. The local stub of any imported platform theorem also shows `sorryAx` there, so check both.
 4. **Faithful?** (new statements and definitions) From the source, list every assumption in force at that point, including objects fixed earlier ("for the rest of the section, fix ..."). Write next to each one the Lean hypothesis that encodes it. A source assumption with no Lean hypothesis means the statement may be false: stop and add it, or record a proof that it is not needed. Then check the other direction: every Lean hypothesis comes from the source.
 5. **Readable and traceable?** If the source uses generated names (`w351061.w77`) or its own copy of a standard notion, do three things: publish readable names, record the original full name and commit in `source`, and compile a bridge theorem, `original = readable := rfl` or an `Iff`.
 6. **Explained honestly?** Tie each main step to a real declaration, and disclose open children. Never invent a lemma, citation or check.

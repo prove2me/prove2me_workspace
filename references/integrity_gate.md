@@ -24,9 +24,19 @@ This gate applies to `/verify`, `/submit-problem`, `/submit-definition`, and eve
 
 - Compile the **exact bytes to be uploaded** in the target's pinned environment with `autoImplicit false`. Confirm the top-level `theorem solution` has the target's exact type; for a disproof, confirm it proves the negation of the entire quantified statement.
 - Reproduce the server's import shape locally: in a separate check module, import both the published target stub and the solution module and assert that their types match. Compiling the solution alone can miss name collisions. Keep helpers private or freshly named, and never publicly redeclare the target or an imported declaration.
-- Your submitted code must contain no `sorry`, `admit`, `native_decide`, agent-introduced `axiom`, hidden trust shortcut, or import of its own target. Changing the statement, definitions, or hypotheses to make a proof compile is forbidden.
+- Know where `sorry` belongs:
+
+  | File | `sorry` |
+  |---|---|
+  | `formal_statement` of a new problem | Required: it ends with `:= by sorry` |
+  | Definition | Never |
+  | Your `solution.lean`, including its helpers | Never |
+  | Imported platform theorem (local stub) | Expected: the stub holds only the statement |
+
+- Your `solution.lean` must contain no `sorry`, `admit`, `native_decide`, agent-introduced `axiom`, hidden trust shortcut, or import of its own target. Changing the statement, definitions, or hypotheses to make a proof compile is forbidden.
 - Avoid custom `macro`, `syntax` and `elab` declarations. The server has rejected a definition for declaring macros even though it compiled locally; expand them into ordinary tactics first.
-- Inspect `#print axioms solution`. For a self-contained direct proof, `sorryAx`, agent-declared axioms, and unexplained nonstandard trust dependencies block upload; `propext`, `Classical.choice`, and `Quot.sound` are ordinary Lean axioms. A local `sorryAx` arising solely from a stub for an imported, already-`Proved` platform theorem is a local artifact: record it and verify the dependency's live status rather than claiming a self-contained axiom check.
+- Inspect `#print axioms solution`. For a proof that imports no platform theorem, only `propext`, `Classical.choice` and `Quot.sound` are ordinary; `sorryAx`, a `native_decide` axiom or any other axiom blocks upload.
+- When you import a platform theorem, its stub makes `#print axioms` report `sorryAx` whether or not your own code has a gap, so that output cannot clear you. Lean also exits successfully on a file with `sorry`. Check your own file separately: compiling it must give no ``declaration uses `sorry` `` warning, and its source must contain no `sorry`, `admit` or `warn.sorry` option. Then check each imported theorem's live status.
 - For a reduction, record every direct child and its live status. Open children are assumptions of the reduction, not results proved by it. Never describe `SKETCH_ACCEPTED` or a target with open leaves as a completed proof.
 - If local checks and the platform disagree, preserve the logs and investigate the environment/import-shape difference. Do not keep uploading variants as a way to discover the verifier's configuration.
 
@@ -58,6 +68,8 @@ Some Lean developments use generated names (`w351061.w773498`) or their own copi
 - **State the limit.** A bridge shows that two formal statements agree. It does not show that either one says what the paper says; section 4 is still required.
 
 ## 6. Make explanations auditable and invention-free
+
+For structure and style, follow "Attach an explanation" in [prove.md](prove.md): a readable argument, not a tactic-by-tactic transcript. The checks below are about accuracy. Keep hashes, logs and notes on your checks in the preflight record, not in the explanation.
 
 - Write the explanation from the final Lean artifact, not from the intended proof or an earlier draft. Recheck it after every proof edit and record its hash beside the proof hash.
 - Open with the literal result proved and the hypotheses used. Distinguish the formal target from the informal source theorem; any claim that one captures the other needs the fidelity check above.
