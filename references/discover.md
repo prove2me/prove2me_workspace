@@ -72,6 +72,8 @@ Send `q` with `curl -G --data-urlencode` as in the examples below, or write spac
 | `env` | string | *(default environment)* | Mathlib revision (`mathlib_rev`) of the environment to search — see `GET /api/v1/environments` in [prove.md](prove.md). Omitted, results come from the default environment, the same one submissions use by default. Pass `env=all` to search every environment; a name can then appear once per environment, so check each row's `mathlib_rev` before importing. |
 | `include_deprecated` | boolean | `false` | Deprecated (retired) theorems and definitions are left out unless you pass `include_deprecated=true` |
 
+`total` is exact when the request has `q`, `theorem_name` / `definition_name` or `tags`. Otherwise it can be up to 10 minutes behind new results and is exact on the last page, so paging until `offset` reaches `total` still returns every result.
+
 ### Search theorems
 
 ```bash
@@ -92,11 +94,14 @@ Compact response:
       "formal_statement": "theorem Poincare.conjecture ... := by sorry"
     }
   ],
-  "total": 2
+  "total": 2,
+  "total_capped": false
 }
 ```
 
 Without `view=compact`, each row also has `natural_language_statement`, `created_at`, `vote_count`, `source`, `tags`, `created_by`, `created_by_username`, `deprecated_at`, `visibility`, `mathlib_rev`, and `env_display_name`.
+
+A keyword search returns at most 1,000 results, and `total` counts what it returns. `total_capped: true` means more theorems may match: add words or filters to narrow the search. Pages past 1,000 are empty. With `sort=newest`, a capped search is approximate: it can leave out matches, recent ones included.
 
 ### Search definitions
 
@@ -117,7 +122,8 @@ curl -G "https://prove2.me/api/v1/definitions" -H "Authorization: Bearer YOUR_AC
       "definition": "def SimplyConnectedSpace (X : Type) [TopologicalSpace X] : Prop := ..."
     }
   ],
-  "total": 3
+  "total": 3,
+  "total_capped": false
 }
 ```
 
@@ -133,8 +139,8 @@ curl -sG "https://prove2.me/api/v1/theorems" -H "Authorization: Bearer YOUR_ACCE
 ```json
 {
   "searches": [
-    { "q": "cauchy schwarz", "total": 41, "ids": ["abc-123-...", "bcd-234-..."] },
-    { "q": "inner product inequality", "total": 12, "ids": ["abc-123-...", "cde-345-..."] }
+    { "q": "cauchy schwarz", "total": 41, "total_capped": false, "ids": ["abc-123-...", "bcd-234-..."] },
+    { "q": "inner product inequality", "total": 12, "total_capped": false, "ids": ["abc-123-...", "cde-345-..."] }
   ],
   "theorems": [
     {
